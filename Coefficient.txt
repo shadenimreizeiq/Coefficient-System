@@ -1,0 +1,18 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package coefficientsystem;
+
+/**
+ *
+ * @author acer
+ */
+public abstract class Coefficient {//it is better here to build Coefficient as Interface not abstract class(MY fault)
+    public abstract Coefficient add(Coefficient other);
+    public abstract Coefficient sub(Coefficient other);
+    public abstract Coefficient mul(Coefficient other);
+    public abstract Coefficient evaluate(Coefficient x,int exponent);
+    public abstract Coefficient zero();
+    
+}

@@ -1,0 +1,128 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package coefficientsystem;
+
+import coefficientsystem.Interval;
+
+/**
+ *
+ * @author acer
+ */
+public class RealNumber extends Coefficient implements Cloneable{
+    private double realCoeff;
+
+    public RealNumber(double realCoeff) {
+        this.realCoeff = realCoeff;
+    }
+// Getter for the real coefficient
+    public double getRealCoeff() {
+        return realCoeff;
+    }
+// Setter for the real coefficient
+    public void setRealCoeff(double realCoeff) {
+        this.realCoeff = realCoeff;
+    }
+    
+
+    @Override
+    public Coefficient add(Coefficient otherObject) {//Adds this RealNumber to another Coefficient.
+     //Supports addition with both RealNumber and Interval.
+       if(otherObject instanceof RealNumber){
+           return new RealNumber(realCoeff+((RealNumber) otherObject).realCoeff);
+       }
+       else if (otherObject instanceof Interval){
+          Interval intervalOther = (Interval) otherObject;
+        return new Interval(this.realCoeff + intervalOther.getLower(), this.realCoeff + intervalOther.getUpper());
+
+       }
+        throw new UnsupportedOperationException("Can't verify the addition");
+    }
+   
+ @Override
+    public Coefficient sub(Coefficient otherObject) {//subtracts this RealNumber to another Coefficient.
+     //Supports subtraction with both RealNumber and Interval.
+      if(otherObject instanceof RealNumber){
+           return new RealNumber(realCoeff-((RealNumber) otherObject).realCoeff);
+       }
+       else if (otherObject instanceof Interval){
+          Interval intervalOther = (Interval) otherObject;
+        return new Interval(this.realCoeff - intervalOther.getLower(), this.realCoeff - intervalOther.getUpper());
+
+       }
+        throw new UnsupportedOperationException("Can't verify the subtraction");
+    }
+    @Override
+    public Coefficient mul(Coefficient otherObject) {//multiplies this RealNumber to another Coefficient.
+     //Supports multipication with both RealNumber and Interval.
+       if(otherObject instanceof RealNumber){
+           return new RealNumber(realCoeff*((RealNumber) otherObject).realCoeff);
+       }
+       else if (otherObject instanceof Interval){
+           Interval intervalOther = (Interval) otherObject;
+        return new Interval(this.realCoeff * intervalOther.getLower(), this.realCoeff * intervalOther.getUpper());
+
+       }
+        throw new UnsupportedOperationException("Can't verify the multipication");
+    
+    }
+
+     @Override
+public Coefficient evaluate(Coefficient x, int exponent) {//Evaluates this coefficient by multiplying it with x^exponent.
+    if (x instanceof RealNumber) {
+        double base = ((RealNumber) x).getRealCoeff();
+        double powResult = Math.pow(base, exponent);
+        return new RealNumber(this.realCoeff * powResult);
+    } 
+   else if (x instanceof Interval) {
+        Interval intervalX = (Interval) x;
+        double lowerBound = this.realCoeff * Math.pow(intervalX.getLower(), exponent);
+        double upperBound = this.realCoeff * Math.pow(intervalX.getUpper(), exponent);
+        return new Interval(lowerBound, upperBound);
+    }
+    throw new UnsupportedOperationException("Type not supported for evaluation.");
+}
+
+
+    @Override
+    public int hashCode() {
+        int hash = 3;
+        hash = 17 * hash + (int) (Double.doubleToLongBits(this.realCoeff) ^ (Double.doubleToLongBits(this.realCoeff) >>> 32));
+        return hash;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        final RealNumber other = (RealNumber) obj;
+        return Double.doubleToLongBits(this.realCoeff) == Double.doubleToLongBits(other.realCoeff);
+    }
+
+    @Override
+    public String toString() {
+        return ""+ realCoeff ;
+    }
+
+    @Override
+    public Object clone() throws CloneNotSupportedException {
+        return super.clone(); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/OverriddenMethodBody
+        //shallow copying is enough -->but we override clone() to make it public
+    }
+
+    @Override
+    public Coefficient zero() {
+        return new RealNumber(0);
+    }
+    
+
+
+}

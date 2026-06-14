@@ -1,0 +1,164 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package coefficientsystem;
+
+/**
+ *
+ * @author acer
+ */
+public class Interval extends Coefficient implements Cloneable{
+
+    private double lower;
+    private double upper;
+
+    public Interval(double a, double b) {
+        this.lower = a;
+        this.upper = b;
+        if (lower > upper) {
+            this.lower = b;
+            this.upper = a;
+        }
+        
+    }
+
+    public Interval() {
+        this.lower = 0.0;
+        this.upper = 0.0;
+    }
+     public double getLower() {
+        return lower;
+    }
+
+    public double getUpper() {
+        return upper;
+
+    }
+
+    public void setLower(double lower) {
+        this.lower = lower;
+    }
+
+    public void setUpper(double upper) {
+        this.upper = upper;
+    }
+
+
+    @Override
+    public Coefficient add(Coefficient otherObject) {//@PARAMETER other cofficient to compute( this + other )
+         if(otherObject instanceof Interval){
+         Interval result = new Interval();
+        result.lower = this.lower + ((Interval) otherObject).lower;
+        result.upper = this.upper + ((Interval) otherObject).upper;
+        return result;   
+         }
+         else if( otherObject instanceof RealNumber){
+         Interval result = new Interval();
+        result.lower = this.lower + ((RealNumber) otherObject).getRealCoeff();
+        result.upper = this.upper + ((RealNumber) otherObject).getRealCoeff();
+        return result;  //return sum of two coefficient even they both are Interval or the other is RealNumber
+         }
+         throw new UnsupportedOperationException("Can't verify the addition");
+    }
+
+    @Override
+    public Coefficient sub(Coefficient otherObject) {//@PARAMETER other cofficient to compute( this - other )
+        if(otherObject instanceof Interval){
+         Interval result = new Interval();
+        result.lower = this.lower - ((Interval) otherObject).upper;
+        result.upper = this.upper - ((Interval) otherObject).lower;
+        return result;   //return diff of two coefficient even they both are Interval or the other is RealNumber
+         }
+         else if( otherObject instanceof RealNumber){
+         Interval result = new Interval();
+        result.lower = this.lower - ((RealNumber) otherObject).getRealCoeff();
+        result.upper = this.upper - ((RealNumber) otherObject).getRealCoeff();
+        return result;  
+         }
+         throw new UnsupportedOperationException("Can't verify the subtraction");
+    }
+        
+    @Override
+    public Coefficient mul(Coefficient otherObject) {//@PARAMETER other coefficient to compute( this * other )
+        if(otherObject instanceof Interval)
+        {
+            double a= this.lower*((Interval) otherObject).lower;
+            double b=this.lower*((Interval) otherObject).upper;
+            double c=this.upper*((Interval) otherObject).lower;
+            double d=this.upper*((Interval) otherObject).upper;
+        double lower = Math.min((Math.min(a,b)),Math.min(c,d));
+        double upper =  Math.max((Math.max(a,b)),Math.max(c,d));
+        return new Interval(lower,upper);//
+    }
+        else if(otherObject instanceof RealNumber){
+             Interval result = new Interval();
+        result.lower = this.lower * ((RealNumber) otherObject).getRealCoeff();
+        result.upper = this.upper * ((RealNumber) otherObject).getRealCoeff();
+        return result; 
+        }
+         throw new UnsupportedOperationException("Can't verify the multipication");
+    }//return multipication of two coefficient even they both are Interval or the other is RealNumber
+    @Override
+public Coefficient evaluate(Coefficient x, int exponent) {//Evaluates the current coefficient multiplied by the given value (x) raised to the specified exponent.
+    
+    if (x instanceof RealNumber) {
+        double base = ((RealNumber) x).getRealCoeff();
+        double powResult = Math.pow(base, exponent);
+        return this.mul(new RealNumber(powResult));
+    } 
+    else if (x instanceof Interval) {
+        Interval result = new Interval(1, 1);
+        for (int i = 0; i < exponent; i++) {
+            result = (Interval) result.mul(x);
+        }
+        result = (Interval) this.mul(result);
+        return result;
+    }
+    throw new UnsupportedOperationException("Type not supported for evaluation.");
+}
+  
+@Override
+public String toString() {
+   if(lower== upper ) return ""+new RealNumber(lower);
+        return "[" + lower + ", " + upper + "]";
+    
+}
+     @Override
+
+    public boolean equals(Object otherObject) {
+        if (this == otherObject) { // Same object
+            return true;
+        }
+        if (otherObject == null) {
+            return false;
+        }
+        if (getClass() != otherObject.getClass()) {//getClass() return the runtime of class(type) so here we insure the the objects do match
+            return false;
+        }
+        Interval other = (Interval) otherObject;
+        return Double.compare(this.lower, other.lower) == 0 &&
+       Double.compare(this.upper, other.upper) == 0;
+
+
+    }
+
+    @Override
+    public Object clone() throws CloneNotSupportedException {
+        return super.clone(); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/OverriddenMethodBody
+        //shallow copying is enough -->but we override clone() to make it public
+    }
+
+    @Override
+    public int hashCode() {
+        return super.hashCode(); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/OverriddenMethodBody
+    }
+
+    @Override
+    public Coefficient zero() {
+        return new Interval();
+    }
+
+
+
+}

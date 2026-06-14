@@ -1,0 +1,160 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package coefficientsystem;
+
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.util.Arrays;
+import java.util.Scanner;
+
+/**
+ *
+ * @author acer
+ */
+public class Polynomials implements Cloneable {
+
+    private Coefficient[] coefficients;
+
+    public Polynomials(Coefficient... coefficients)//Here the user can send unlimited coeff with no need to create an array 
+    {
+        this.coefficients = coefficients;
+    }
+
+    @Override
+    public String toString() {//Print the polynomial : [an, bn]x^n + [an-1, bn-1]x^n-1 +... [a0, b0] 
+        StringBuilder s = new StringBuilder();// Uses StringBuilder to efficiently build and return the polynomial as a single string
+        for (int i = 0; i < coefficients.length; i++) {
+            if (i == coefficients.length - 1) {
+                s.append(coefficients[i]);// Avoid appending x^0 for the last (constant) coefficient
+            } else {
+                s.append(coefficients[i]).append("x^").append(coefficients.length - i - 1).append(" + ");
+            }
+        }
+        return s.toString();
+    }
+
+    public Polynomials add(Polynomials otherObject) {//add two polynomials with caring of terms of same degree to be added to each other
+        int length1 = this.coefficients.length;
+        int length2 = otherObject.coefficients.length;
+        int maxdeg = Math.max(length1, length2);
+
+        Coefficient[] result = new Coefficient[maxdeg];
+
+        for (int i = 0; i < maxdeg; i++) {
+            Coefficient thisCoeff = (i < length1)
+                    ? this.coefficients[length1 - 1 - i]
+                    : new Interval();
+
+            Coefficient otherCoeff = (i < length2)
+                    ? otherObject.coefficients[length2 - 1 - i]
+                    : new Interval();
+
+            result[maxdeg - 1 - i] = thisCoeff.add(otherCoeff);
+        }
+
+        return new Polynomials(result);
+    }
+
+    public Polynomials sub(Polynomials otherObject) {//simillar to add function 
+        int length1 = this.coefficients.length;
+        int length2 = otherObject.coefficients.length;
+        int maxdeg = Math.max(length1, length2);
+
+        Coefficient[] result = new Coefficient[maxdeg];
+
+        for (int i = 0; i < maxdeg; i++) {
+            Coefficient thisCoeff = (i < length1)
+                    ? this.coefficients[length1 - 1 - i]
+                    : new Interval();
+
+            Coefficient otherCoeff = (i < length2)
+                    ? otherObject.coefficients[length2 - 1 - i]
+                    : new Interval();
+
+            result[maxdeg - 1 - i] = thisCoeff.sub(otherCoeff);
+        }
+
+        return new Polynomials(result);
+    }
+
+    public Polynomials mul(Polynomials otherObject) {
+    int length1 = this.coefficients.length;
+    int length2 = otherObject.coefficients.length;
+    int resultLength = length1 + length2 - 1;
+
+    Coefficient[] result = new Coefficient[resultLength];
+    for (int i = 0; i < resultLength; i++) {
+        result[i] = new Interval(0,0); // 
+    }
+
+    // Performs distributive multiplication of two polynomials
+    for (int i = 0; i < length1; i++) {// Each term of the first polynomial is multiplied with each term of the second polynomial
+        for (int j = 0; j < length2; j++) {
+            Coefficient product = this.coefficients[i].mul(otherObject.coefficients[j]);
+            result[i + j] = result[i + j].add(product);
+        }
+    }
+
+    return new Polynomials(result);// and the results are combined into a new resulting polynomial
+}
+
+  public Coefficient evaluate(Coefficient x) {//evaluate the function at exact value or at renge of values
+    Coefficient result=new Interval(); 
+    int degree = coefficients.length - 1; // max degree
+    int exponent;
+    for (int i = 0; i <coefficients.length; i++) {//the terms orderd from the greatest degree to lowest 
+         exponent = degree - i; 
+        result = result.add(coefficients[i].evaluate(x, exponent));
+    }
+    Interval rslt=(Interval)result;
+   if(rslt.getLower()!=rslt.getUpper())
+    return result; 
+   else if(rslt.getLower()==rslt.getUpper())
+       return new RealNumber(rslt.getLower());
+   throw new UnsupportedOperationException("Can't verify the evaluation");
+}
+
+    @Override
+    public int hashCode() {
+        int hash = 5;
+        hash = 83 * hash + Arrays.deepHashCode(this.coefficients);
+        return hash;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        final Polynomials other = (Polynomials) obj;
+        return Arrays.deepEquals(this.coefficients, other.coefficients);
+    }
+
+    @Override
+    public Object clone() throws CloneNotSupportedException {
+        try
+ {
+ Polynomials cloned =(Polynomials)super.clone();// Shallow copy
+ cloned.coefficients =this.coefficients.clone();// Deep copy for mutable fields
+ return cloned;
+ }
+ catch(CloneNotSupportedException e)
+ {
+ throw new AssertionError();
+ // Never happens (since we implement Cloneable)
+ }
+
+        
+    }
+
+
+      
+}
